@@ -1,5 +1,5 @@
 # Build arguments that can be overridden from command line
-ARG NODE_VERSION=22
+ARG NODE_VERSION=26
 ARG SKIP_NPM_UPDATE=false
 
 # Build stage
