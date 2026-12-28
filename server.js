@@ -651,7 +651,7 @@ if (process.env.NODE_ENV === 'production') {
   app.use(express.static(join(__dirname, 'dist')));
   
   // Handle SPA - serve index.html for all other routes
-  app.get('*', (req, res) => {
+  app.get('/{*splat}', (req, res) => {
     res.sendFile(join(__dirname, 'dist', 'index.html'));
   });
 }

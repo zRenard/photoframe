@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Jest
+            command: npm test
+          - name: Vitest
+            command: npm run test:vitest
+          - name: Build
+            command: npm run build
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Same major as the Containerfile; its bundled npm 10 also checks the lockfile
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.command }}
+
+  lint:
+    name: Lint (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Remove continue-on-error once the existing ESLint errors are fixed
+      - run: npm run lint
+        continue-on-error: true
+
+  container:
+    name: Container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -f Containerfile -t photoframe:ci .
+      - name: Start container and check responses
+        run: |
+          docker run -d --name photoframe -p 3001:3001 -e PHOTOFRAME_API_KEY=ci-only photoframe:ci
+          curl -fsS --retry 15 --retry-delay 1 --retry-all-errors http://localhost:3001/api/test
+          curl -fsS http://localhost:3001/ | grep -q '<div id="root"'
+          curl -fsS http://localhost:3001/some/spa/route | grep -q '<div id="root"'
+      - name: Show container logs
+        if: always()
+        run: docker logs photoframe

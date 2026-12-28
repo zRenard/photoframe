@@ -1,5 +1,5 @@
 # Build arguments that can be overridden from command line
-ARG NODE_VERSION=22.9.0
+ARG NODE_VERSION=22
 ARG SKIP_NPM_UPDATE=false
 
 # Build stage
@@ -89,6 +89,8 @@ RUN npm ci --only=production --prefer-offline --no-audit && \
 COPY --from=build --chown=appuser:appgroup /app/dist ./dist
 COPY --from=build --chown=appuser:appgroup /app/public ./public
 COPY --chown=appuser:appgroup server.js .
+# Only the generic config: api.local.js holds development settings (port, API key)
+COPY --chown=appuser:appgroup config/api.config.js ./config/api.config.js
 
 # Create health check script
 RUN echo '#!/bin/sh' > /app/healthcheck.sh && \
