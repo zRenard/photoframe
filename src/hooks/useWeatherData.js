@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getWeatherByMode, fetchAirQuality } from '../services/weatherService';
 import defaults from '../config/defaults.json';
 
@@ -60,8 +60,15 @@ export function useWeatherData(config) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const [nextUpdate, setNextUpdate] = useState(null);
   const [timeRemaining, setTimeRemaining] = useState(refreshInterval * 60);
+
+  // Next update time follows the last update and the refresh interval
+  const nextUpdate = useMemo(() => {
+    if (!lastUpdated) return null;
+    const next = new Date(lastUpdated);
+    next.setMinutes(next.getMinutes() + refreshInterval);
+    return next;
+  }, [lastUpdated, refreshInterval]);
 
   // Update time remaining countdown
   useEffect(() => {
@@ -75,15 +82,6 @@ export function useWeatherData(config) {
       return () => clearInterval(interval);
     }
   }, [nextUpdate]);
-
-  // Update next update time when refresh interval changes
-  useEffect(() => {
-    if (lastUpdated && refreshInterval) {
-      const newNextUpdate = new Date(lastUpdated);
-      newNextUpdate.setMinutes(newNextUpdate.getMinutes() + refreshInterval);
-      setNextUpdate(newNextUpdate);
-    }
-  }, [refreshInterval, lastUpdated]);
 
   // Validate location and coordinates
   const validateLocationInput = useCallback(() => {
@@ -134,12 +132,7 @@ export function useWeatherData(config) {
 
   // Update timestamps and countdown
   const updateTimestamps = useCallback(() => {
-    const currentTime = new Date();
-    setLastUpdated(currentTime);
-
-    const nextUpdateTime = new Date(currentTime);
-    nextUpdateTime.setMinutes(nextUpdateTime.getMinutes() + refreshInterval);
-    setNextUpdate(nextUpdateTime);
+    setLastUpdated(new Date());
     setTimeRemaining(refreshInterval * 60);
   }, [refreshInterval]);
 
@@ -230,15 +223,21 @@ export function useWeatherData(config) {
 
   // Auto-refresh effect
   useEffect(() => {
-    // Initial fetch
-    fetchWeather();
+    // Initial fetch, skipped if the effect is cleaned up right away
+    let ignore = false;
+    Promise.resolve().then(() => {
+      if (!ignore) fetchWeather();
+    });
 
     // Set up interval for auto-refresh
     const intervalId = setInterval(() => {
       fetchWeather();
     }, refreshInterval * 60 * 1000);
 
-    return () => clearInterval(intervalId);
+    return () => {
+      ignore = true;
+      clearInterval(intervalId);
+    };
   }, [fetchWeather, refreshInterval]);
 
   // Expose manual refresh function

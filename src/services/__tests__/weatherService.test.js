@@ -320,7 +320,7 @@ describe('weatherService', () => {
       axios.get.mockResolvedValue({ data: mockData });
       
       const coords = { lat: 48.85, lon: 2.35 };
-      const result = await fetchForecast(coords);
+      await fetchForecast(coords);
       
       expect(axios.get).toHaveBeenCalledWith(
         expect.any(String),

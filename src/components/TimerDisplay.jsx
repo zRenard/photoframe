@@ -351,28 +351,24 @@ const TimerDisplay = ({
   
   // Update timer display when initial values change.
   // Do not overwrite current time while paused, otherwise pause loses its value.
-  useEffect(() => {
+  const initialTimeSource = [
+    initialHours, initialMinutes, initialSeconds, isActive, isPaused, configTimeManuallySet, hasExternalState
+  ].join('|');
+  const [prevInitialTimeSource, setPrevInitialTimeSource] = useState(initialTimeSource);
+  if (prevInitialTimeSource !== initialTimeSource) {
+    setPrevInitialTimeSource(initialTimeSource);
     // Only update when timer is fully stopped (not active and not paused).
-    // In external state mode, the hook owns the runtime timer value.
     if (!isActive && !isPaused) {
+      // In external state mode, the hook owns the runtime timer value.
       if (!hasExternalState) {
-        setTime({
-          hours: initialHours,
-          minutes: initialMinutes,
-          seconds: initialSeconds
-        });
+        setInternalTime(getConfiguredDefaultCountdown());
       }
-      
       // Only update configTime if user hasn't manually set custom values
       if (!configTimeManuallySet) {
-        setConfigTime({
-          hours: initialHours,
-          minutes: initialMinutes,
-          seconds: initialSeconds
-        });
+        setConfigTime(getConfiguredDefaultCountdown());
       }
     }
-  }, [initialHours, initialMinutes, initialSeconds, isActive, isPaused, setTime, configTimeManuallySet, hasExternalState]);
+  }
   
   // Format time display with localization
   const formatTime = useCallback((hours, minutes, seconds) => {

@@ -9,11 +9,11 @@ export const useTimer = (countdownHours, countdownMinutes, countdownSeconds, tim
   const [timerIsComplete, setTimerIsComplete] = useState(false);
   const [timerIsHidden, setTimerIsHidden] = useState(false);
   const [timerBlinkClass, setTimerBlinkClass] = useState('');
-  const [timerTime, setTimerTime] = useState({
-    hours: countdownHours,
-    minutes: countdownMinutes,
-    seconds: countdownSeconds
-  });
+  // Countdowns start from the configured time, chronometers from zero
+  const initialTime = timerType === 'countdown'
+    ? { hours: countdownHours, minutes: countdownMinutes, seconds: countdownSeconds }
+    : { hours: 0, minutes: 0, seconds: 0 };
+  const [timerTime, setTimerTime] = useState(initialTime);
   const [timeManuallySet, setTimeManuallySet] = useState(false);
   // Store the original manually set time values
   const [originalManualTime, setOriginalManualTime] = useState(null);
@@ -23,10 +23,6 @@ export const useTimer = (countdownHours, countdownMinutes, countdownSeconds, tim
     minutes: countdownMinutes,
     seconds: countdownSeconds
   });
-  // Prevent global settings from overwriting manual popup set
-  const justSetManually = useRef(false);
-  // Flag to indicate we're restoring manual time after completion
-  const restoringManualTime = useRef(false);
 
   const intervalRef = useRef(null);
   const timeoutRef = useRef(null); // For handling the timeout blink period
@@ -38,52 +34,24 @@ export const useTimer = (countdownHours, countdownMinutes, countdownSeconds, tim
     timerIsCompleteRef.current = timerIsComplete;
   }, [timerIsComplete]);
 
-  // Update timer time when countdown settings change
-  useEffect(() => {
-    // Only update when timer is not active AND not paused AND time hasn't been manually set
-    // This ensures countdown values are only applied when timer is completely stopped
-    // When timer is active or time has been manually set, we should not override the current countdown
-
-    // If we just set manually, skip this update completely
-    if (justSetManually.current) {
-      justSetManually.current = false;
-      return;
+  // Update timer time when countdown settings change, but only while the timer is
+  // completely stopped and the time hasn't been set manually from the popup
+  const timerSource = [
+    countdownHours, countdownMinutes, countdownSeconds, timerType, timerIsActive, timerIsPaused, timeManuallySet
+  ].join('|');
+  const [prevTimerSource, setPrevTimerSource] = useState(timerSource);
+  if (prevTimerSource !== timerSource) {
+    setPrevTimerSource(timerSource);
+    if (!timeManuallySet && !timerIsActive && !timerIsPaused) {
+      setTimerTime(initialTime);
     }
+  }
 
-    // If we're restoring manual time, skip this update
-    if (restoringManualTime.current) {
-      return;
-    }
-
-    // CRITICAL: If time has been manually set, never override it with global settings
-    // This prevents the useEffect from overriding popup-set values
-    if (timeManuallySet) {
-      return;
-    }
-
-    // Only update timer time if timer is completely stopped and time hasn't been manually set
-    if (!timerIsActive && !timerIsPaused) {
-      if (timerType === 'countdown') {
-        const newTime = {
-          hours: countdownHours,
-          minutes: countdownMinutes,
-          seconds: countdownSeconds
-        };
-        setTimerTime(newTime);
-      } else {
-        // For chronometer, start from 00:00:00
-        const newTime = {
-          hours: 0,
-          minutes: 0,
-          seconds: 0
-        };
-        setTimerTime(newTime);
-      }
-    }
-  }, [countdownHours, countdownMinutes, countdownSeconds, timerType, timerIsActive, timerIsPaused, timeManuallySet]);
-
-  // Keep popup defaults aligned with user settings until user sets a manual value.
-  useEffect(() => {
+  // Keep popup defaults aligned with user settings until user sets a manual value
+  const popupSource = [countdownHours, countdownMinutes, countdownSeconds, timeManuallySet].join('|');
+  const [prevPopupSource, setPrevPopupSource] = useState(popupSource);
+  if (prevPopupSource !== popupSource) {
+    setPrevPopupSource(popupSource);
     if (!timeManuallySet) {
       setLastPopupValues({
         hours: countdownHours,
@@ -91,7 +59,7 @@ export const useTimer = (countdownHours, countdownMinutes, countdownSeconds, tim
         seconds: countdownSeconds
       });
     }
-  }, [countdownHours, countdownMinutes, countdownSeconds, timeManuallySet]);
+  }
 
   // Timer tick function
   const tick = useCallback(() => {
@@ -292,9 +260,6 @@ export const useTimer = (countdownHours, countdownMinutes, countdownSeconds, tim
 
   // Custom setTime function that marks time as manually set
   const setTimeManually = useCallback((newTime) => {
-    // Set the flag first to prevent any interference from useEffect
-    justSetManually.current = true;
-    
     // Don't clear timeout in setTimeManually - let it run to completion
     // The timeout will be cleared only when startTimer is called
     // This allows the blinking animation to continue for the full 10 seconds

@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import react from 'eslint-plugin-react'
 
 export default [
-  { ignores: ['dist', 'coverage', 'node_modules', 'src/App.jsx', 'src/components/WeatherDisplay.old.jsx'] },
+  // config.js is a Renovate preset, not JavaScript
+  { ignores: ['dist', 'coverage', 'node_modules', 'config.js', 'src/App.jsx', 'src/components/WeatherDisplay.old.jsx'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
