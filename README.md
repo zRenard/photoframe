@@ -272,10 +272,10 @@ This application has been optimized for better performance with:
    # podman build -t photoframe --build-arg SKIP_NPM_UPDATE=true .
    #  
    # Use a specific Node.js version
-   # podman build -t photoframe --build-arg NODE_VERSION=20.15.0 .
+   # podman build -t photoframe --build-arg NODE_VERSION=26.15.1 .
    #
    # Use both options together
-   # podman build -t photoframe --build-arg NODE_VERSION=20.15.0 --build-arg SKIP_NPM_UPDATE=true .
+   # podman build -t photoframe --build-arg NODE_VERSION=26.15.1 --build-arg SKIP_NPM_UPDATE=true .
    ```
 
 2. **Run the container**

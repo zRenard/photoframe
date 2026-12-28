@@ -15,6 +15,11 @@
       "description": "Bloquer ESLint 10 tant que eslint-plugin-react ne le supporte pas (peer dep max ^9.7)",
       "matchPackageNames": ["eslint", "@eslint/js"],
       "allowedVersions": "^9.0.0"
+    },
+    {
+      "description": "Garder la même version de Node dans la CI et dans l'image",
+      "matchPackageNames": ["node", "docker.io/node"],
+      "groupName": "Node.js"
     }
   ]
 }
