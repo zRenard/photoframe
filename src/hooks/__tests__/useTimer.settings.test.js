@@ -1,7 +1,8 @@
 /**
  * @jest-environment jsdom
  */
-import { describe, test, expect } from 'vitest';
+import pkg from '@jest/globals';
+const { describe, test, expect } = pkg;
 import { renderHook, act } from '@testing-library/react';
 import { useTimer } from '../useTimer';
 
