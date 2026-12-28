@@ -3,6 +3,13 @@
   "extends": [
     "config:recommended"
   ],
+  "description": "Fusion automatique par Renovate quand la CI est verte et que la version a au moins 3 jours",
+  "minimumReleaseAge": "3 days",
+  "automerge": true,
+  "platformAutomerge": false,
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": "3 days"
+  },
   "packageRules": [
     {
       "description": "Bloquer ESLint 10 tant que eslint-plugin-react ne le supporte pas (peer dep max ^9.7)",
