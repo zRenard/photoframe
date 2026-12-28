@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import React from 'react';
 import pkg from '@jest/globals';
 const { describe, test, expect } = pkg;

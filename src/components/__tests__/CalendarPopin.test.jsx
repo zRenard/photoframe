@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 // Import testing utilities
 import { describe, it, expect } from '@jest/globals';
 

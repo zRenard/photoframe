@@ -5,7 +5,7 @@
 
 export default {
   // The test environment that will be used for testing
-  testEnvironment: "jsdom",
+  testEnvironment: "<rootDir>/src/test/jsdom-environment.cjs",
   
   // A map from regular expressions to module names or to arrays of module names
   moduleNameMapper: {

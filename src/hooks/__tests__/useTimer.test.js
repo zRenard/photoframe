@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import { renderHook } from '@testing-library/react';
 import { describe, test, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import { useTimer } from '../useTimer';
