@@ -444,7 +444,7 @@ NODE_ENV=development
 ## 🛠️ Available Scripts
 
 - `npm run dev` - Start Vite development server only
-- `npm run dev:server` - Start only the Express API server with nodemon
+- `npm run dev:server` - Start only the Express API server, restarted on changes
 - `npm run dev:full` - Start both Vite and API servers for development
 - `npm run build` - Build the application for production
 - `npm run preview` - Preview production build locally

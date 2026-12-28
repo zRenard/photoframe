@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import pkg from '@jest/globals';
 const { describe, test, expect, beforeEach } = pkg;
 import axios from 'axios';
