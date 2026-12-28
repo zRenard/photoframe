@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 
 // Import custom hooks
@@ -56,13 +56,18 @@ const fetchImages = async () => {
 // All concrete transition types (excludes 'random' which is meta)
 const CONCRETE_TRANSITION_TYPES = ['fade', 'slide-right', 'slide-left', 'slide-up', 'slide-down', 'zoom-in', 'zoom-out', 'rotate', 'flip', 'blur'];
 
+const pickRandomTransitionType = (previousType) => {
+  const candidates = CONCRETE_TRANSITION_TYPES.filter(type => type !== previousType);
+  return candidates[Math.floor(Math.random() * candidates.length)];
+};
+
 function ModularApp() {
   // State
   const [images, setImages] = useState([]);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [transition, setTransition] = useState({ type: 'fade', duration: 1000 });
-  const randomTypeRef = useRef('fade');
+  const [randomTransitionType, setRandomTransitionType] = useState('fade');
   const [showCalendar, setShowCalendar] = useState(false);
 
   // Memoize the initial date to prevent unnecessary re-renders of CalendarPopin
@@ -71,6 +76,11 @@ function ModularApp() {
   // Custom hooks
   const settings = useSettings();
   
+  // Pick the transition used for the next image when mode is 'random'
+  const handleTransitionEnd = useCallback(() => {
+    setRandomTransitionType(pickRandomTransitionType);
+  }, []);
+
   // Image slideshow hook
   const {
     currentImageIndex,
@@ -78,7 +88,7 @@ function ModularApp() {
     isTransitioning,
     getCurrentImage,
     setTimeLeft
-  } = useImageSlideshow(images, settings.rotationTime, settings.showCountdown, settings.slideshowOrder);
+  } = useImageSlideshow(images, settings.rotationTime, settings.showCountdown, settings.slideshowOrder, handleTransitionEnd);
 
   // Apply theme class to the root element
   useEffect(() => {
@@ -88,19 +98,6 @@ function ModularApp() {
     );
     document.documentElement.classList.add(`theme-${settings.theme}`);
   }, [settings.theme]);
-
-  // Pick a new random transition type on each image change when mode is 'random'
-  useEffect(() => {
-    if (transition.type === 'random') {
-      const prev = randomTypeRef.current;
-      let next;
-      do {
-        next = CONCRETE_TRANSITION_TYPES[Math.floor(Math.random() * CONCRETE_TRANSITION_TYPES.length)];
-      } while (next === prev && CONCRETE_TRANSITION_TYPES.length > 1);
-      randomTypeRef.current = next;
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentImageIndex]);
 
   // Function to refresh images (can be called from SettingsPanel)
   const refreshImages = useCallback(async () => {
@@ -117,8 +114,14 @@ function ModularApp() {
 
   // Fetch images when component mounts
   useEffect(() => {
-    refreshImages();
-  }, [refreshImages]);
+    let ignore = false;
+    fetchImages().then(imageList => {
+      if (!ignore) setImages(imageList);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   // Periodic refresh to detect new images added to the directory
   useEffect(() => {
@@ -198,7 +201,7 @@ function ModularApp() {
         <ImageSlideshow
           currentImage={currentImage}
           imageDisplayMode={settings.imageDisplayMode}
-          transition={transition.type === 'random' ? { ...transition, type: randomTypeRef.current } : transition}
+          transition={transition.type === 'random' ? { ...transition, type: randomTransitionType } : transition}
           isTransitioning={isTransitioning}
           kenBurnsEffect={settings.kenBurnsEffect}
           kenBurnsStyle={settings.kenBurnsStyle}

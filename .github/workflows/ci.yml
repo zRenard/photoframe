@@ -26,6 +26,8 @@ jobs:
             command: npm test
           - name: Vitest
             command: npm run test:vitest
+          - name: Lint
+            command: npm run lint
           - name: Build
             command: npm run build
     steps:
@@ -37,21 +39,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: ${{ matrix.command }}
-
-  lint:
-    name: Lint (informational)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      # Remove continue-on-error once the existing ESLint errors are fixed
-      - run: npm run lint
-        continue-on-error: true
 
   container:
     name: Container

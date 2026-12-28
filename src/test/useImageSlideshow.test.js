@@ -3,7 +3,7 @@
  */
 import pkg from '@jest/globals';
 const { describe, test, expect, beforeEach, afterEach } = pkg;
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useImageSlideshow } from '../hooks/useImageSlideshow.js';
 
 describe('useImageSlideshow', () => {
@@ -135,7 +135,8 @@ describe('useImageSlideshow', () => {
         jest.advanceTimersByTime(150);
       });
 
-      // Should have changed to a different index (may fail rarely due to randomness)
+      // Should have changed to a different index
+      expect(result.current.currentImageIndex).not.toBe(initialIndex);
       expect(result.current.currentImageIndex).toBeGreaterThanOrEqual(0);
       expect(result.current.currentImageIndex).toBeLessThan(images.length);
     });
@@ -222,6 +223,7 @@ describe('useImageSlideshow', () => {
         jest.advanceTimersByTime(2150);
       });
 
+      expect(result.current.currentImageIndex).not.toBe(initialIndex);
       expect(result.current.currentImageIndex).toBeGreaterThanOrEqual(0);
       expect(result.current.currentImageIndex).toBeLessThan(images.length);
     });

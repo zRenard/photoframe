@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-export const useImageSlideshow = (images, rotationTime, showCountdown, slideshowOrder = 'sequential') => {
+export const useImageSlideshow = (images, rotationTime, showCountdown, slideshowOrder = 'sequential', onTransitionEnd) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(rotationTime);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -48,9 +48,10 @@ export const useImageSlideshow = (images, rotationTime, showCountdown, slideshow
       // Reset transition state after image changes
       setTimeout(() => {
         setIsTransitioning(false);
+        onTransitionEnd?.();
       }, 50);
     }, 100);
-  }, [images.length, isTransitioning]);
+  }, [images.length, isTransitioning, onTransitionEnd]);
 
   // Memoized function to handle rotation time change
   const handleRotationTimeChange = useCallback((newRotationTime) => {
@@ -87,11 +88,13 @@ export const useImageSlideshow = (images, rotationTime, showCountdown, slideshow
   }, [rotationTime, images.length, isTransitioning, showCountdown, slideshowOrder, navigateImage]);
 
   // Reset countdown when rotation time changes
-  useEffect(() => {
+  const [countdownSource, setCountdownSource] = useState({ rotationTime, showCountdown });
+  if (countdownSource.rotationTime !== rotationTime || countdownSource.showCountdown !== showCountdown) {
+    setCountdownSource({ rotationTime, showCountdown });
     if (showCountdown) {
       setTimeLeft(rotationTime);
     }
-  }, [rotationTime, showCountdown]);
+  }
 
   // Clean up timeouts on unmount
   useEffect(() => {
